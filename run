@@ -1,0 +1,6 @@
+#!/bin/zsh
+set -eux
+
+idx=$(printf "%04d" "$1")
+
+cat "tools/in/${idx}.txt" | time ./a.out | pbcopy
