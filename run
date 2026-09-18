@@ -1,6 +1,15 @@
 #!/bin/zsh
+
 set -eux
 
 idx=$(printf "%04d" "$1")
 
-cat "tools/in/${idx}.txt" | time ./a.out | pbcopy
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+
+if time ./a.out < "tools/in/${idx}.txt" > "$tmp"; then
+    pbcopy < "$tmp"
+else
+    rc=$?
+    exit "$rc"
+fi
