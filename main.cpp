@@ -87,6 +87,28 @@ const string COLOR_RESET = "\033[0m", BRIGHT_CYAN = "\033[1;36m";
 #define dbgif(cond, x) ((void)0)
 #endif
 
+// Tunable parameters (uv run tune.py). Use at global or function scope; names must be unique.
+//   PARAM(int,    BEAM, 300, 50, 2000, log);  // int, log-uniform    (step=K also allowed)
+//   PARAM(double, T0,   2e3, 1e1, 1e5, log);  // float, log-uniform
+//   PARAM(double, R,    0.3, 0.0, 1.0);       // float, uniform
+//   PARAM(int,    MODE, 1,   {0, 1, 2});      // categorical
+//   PARAM(int,    K,    4);                   // fixed (not tuned)
+// Locally the env var TUNE_<NAME> overrides the default; on the judge (ONLINE_JUDGE) it is constexpr.
+#include <cstdlib>
+namespace tune_ {
+template <class T> T get(const char *name, T def) {
+    const char *s = std::getenv((std::string("TUNE_") + name).c_str());
+    if (!s) return def;
+    if constexpr (std::is_integral_v<T>) return static_cast<T>(std::stoll(s));
+    else return static_cast<T>(std::stod(s));
+}
+} // namespace tune_
+#ifdef ONLINE_JUDGE
+#define PARAM(type, name, def, ...) static constexpr type name = def
+#else
+#define PARAM(type, name, def, ...) static const type name = tune_::get<type>(#name, def)
+#endif
+
 int main() {
     
 }
